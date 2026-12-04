@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Zoeken &amp; filteren{% endblock %}
+{% block content %}
+  {% call ui.kop('Stages zoeken & filteren', resultaten|length ~ (' resultaat' if resultaten|length == 1 else ' resultaten') ~ ((' voor “' ~ q ~ '”') if q else '')) %}
+    <button type="button" data-toggle="filter-sidebar" class="lg:hidden px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700 cursor-pointer">Filters tonen / verbergen</button>
+  {% endcall %}
+
+  {% if q or soort or status %}
+    <div class="mb-6 flex flex-wrap items-center gap-2">
+      <span class="text-xs text-slate-500 mr-1">Actieve filters:</span>
+      {% set chip = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100" %}
+      {% if q %}<a href="{{ url_for('stages.zoeken', soort=soort, status=status) }}" class="{{ chip }}">Zoekterm: {{ q }} <span aria-hidden="true">&times;</span></a>{% endif %}
+      {% if soort %}<a href="{{ url_for('stages.zoeken', q=q, status=status) }}" class="{{ chip }}">Soort: {{ soort }} <span aria-hidden="true">&times;</span></a>{% endif %}
+      {% if status %}<a href="{{ url_for('stages.zoeken', q=q, soort=soort) }}" class="{{ chip }}">Status: {{ 'Beschikbaar' if status == 'beschikbaar' else 'Toegewezen' }} <span aria-hidden="true">&times;</span></a>{% endif %}
+      <a href="{{ url_for('stages.zoeken') }}" class="text-xs font-medium text-slate-500 hover:text-slate-800 ml-2">Alles wissen</a>
+    </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <aside id="filter-sidebar" aria-label="Filters" class="hidden lg:block lg:col-span-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 lg:sticky lg:top-24">
+      <form method="GET" action="{{ url_for('stages.zoeken') }}" class="space-y-4" data-auto-submit>
+        <div>
+          <label for="filter-q" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Zoekwoord</label>
+          <input id="filter-q" type="search" name="q" value="{{ q }}" placeholder="Instelling, periode of begeleider..." class="{{ ui.input_klassen }}">
+        </div>
+        <div>
+          <label for="filter-soort" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Soort instelling</label>
+          <select id="filter-soort" name="soort" class="{{ ui.input_klassen }}">
+            <option value="">Alle soorten</option>
+            <option value="ICT" {% if soort == 'ICT' %}selected{% endif %}>ICT</option>
+            <option value="marketing" {% if soort == 'marketing' %}selected{% endif %}>Marketing</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-status" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Beschikbaarheid</label>
+          <select id="filter-status" name="status" class="{{ ui.input_klassen }}">
+            <option value="">Alles</option>
+            <option value="beschikbaar" {% if status == 'beschikbaar' %}selected{% endif %}>Alleen beschikbaar</option>
+            <option value="bezet" {% if status == 'bezet' %}selected{% endif %}>Al toegewezen</option>
+          </select>
+        </div>
+        <div class="pt-1 flex items-center gap-2">
+          {{ ui.knop_primair('Toepassen', extra='flex-1') }}
+          {{ ui.knop_secundair('Reset', url_for('stages.zoeken')) }}
+        </div>
+      </form>
+    </aside>
+
+    <div class="lg:col-span-8">
+      {% if resultaten %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {% for stage in resultaten %}{{ ui.stagekaart(stage) }}{% endfor %}
+        </div>
+      {% else %}
+        {% call ui.leeg('Geen stages gevonden met deze zoekopdracht of filters.') %}
+          {{ ui.knop_primair('Alle filters wissen', url_for('stages.zoeken')) }}
+        {% endcall %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

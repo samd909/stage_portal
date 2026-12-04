@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Stage-aanbod{% endblock %}
+{% block content %}
+  {% call ui.kop('Openstaand stage-aanbod', aanbod|length ~ ' stage' ~ ('' if aanbod|length == 1 else 's') ~ ' zonder gekoppelde student. Open een stage om je interesse te tonen.') %}
+    {{ ui.knop_secundair('Zoeken & filteren', url_for('stages.zoeken', status='beschikbaar')) }}
+  {% endcall %}
+
+  {% if aanbod %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for stage in aanbod %}{{ ui.stagekaart(stage) }}{% endfor %}
+    </div>
+  {% else %}
+    {{ ui.leeg('Er zijn momenteel geen openstaande stages. Kijk later nog eens!') }}
+  {% endif %}
+{% endblock %}

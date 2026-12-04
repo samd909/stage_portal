@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Geen toegang{% endblock %}
+{% block content %}
+  <div class="max-w-lg py-6 space-y-4">
+    <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">403 &bull; Geen toegang</p>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Deze pagina is niet voor jouw account bedoeld</h1>
+    <p class="text-sm text-slate-600 leading-relaxed">
+      {% if current_user.is_authenticated %}Je bent ingelogd als {{ current_user.rol_label|lower }}. Deze pagina is alleen beschikbaar voor een andere rol.
+      {% else %}Log in om verder te gaan.{% endif %}
+    </p>
+    <div class="pt-2 flex flex-wrap gap-3">
+      {{ ui.knop_primair('Naar de homepage', url_for('main.home')) }}
+      {{ ui.knop_secundair('Stage-aanbod', url_for('stages.aanbod')) }}
+    </div>
+  </div>
+{% endblock %}

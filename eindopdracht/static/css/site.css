@@ -1,0 +1,17 @@
+/* Kleine aanvullingen op Tailwind. Kleuren: indigo = primair, emerald = succes,
+   rose = gevaar, sky = ICT, amber = marketing, slate = tekst/neutraal. */
+html { scroll-behavior: smooth; }
+:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+
+.flash { animation: flash-in .25s ease-out; transition: opacity .3s, transform .3s; }
+.flash.weg { opacity: 0; transform: translateY(-4px); }
+@keyframes flash-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+th[data-sorteer] { cursor: pointer; user-select: none; }
+th[data-sorteer]::after { content: ' ↕'; color: #cbd5e1; font-size: .75em; }
+th[data-sorteer="asc"]::after { content: ' ↑'; color: #4f46e5; }
+th[data-sorteer="desc"]::after { content: ' ↓'; color: #4f46e5; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

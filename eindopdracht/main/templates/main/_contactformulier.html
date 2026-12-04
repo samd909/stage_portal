@@ -1,0 +1,10 @@
+<form method="POST" action="{{ url_for('main.contact_versturen') }}" novalidate class="space-y-4">
+  {{ form.hidden_tag() }}
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    {{ ui.veld(form.naam) }}
+    {{ ui.veld(form.email) }}
+  </div>
+  {{ ui.veld(form.onderwerp) }}
+  {{ ui.veld(form.bericht) }}
+  {{ ui.knop_primair(form.submit.label.text) }}
+</form>

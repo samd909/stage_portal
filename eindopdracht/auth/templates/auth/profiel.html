@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Mijn profiel{% endblock %}
+{% block content %}
+  {{ ui.kop('Mijn profiel', 'Ingelogd als ' ~ current_user.rol_label|lower ~ '.') }}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <form method="POST" novalidate class="lg:col-span-7 space-y-4">
+      {{ form.hidden_tag() }}
+      {% if current_user.student %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {{ ui.veld(form.voornaam) }}
+          {{ ui.veld(form.achternaam) }}
+        </div>
+      {% endif %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {{ ui.veld(form.email) }}
+        {{ ui.veld(form.username) }}
+        {{ ui.veld(form.nieuw_wachtwoord) }}
+        {{ ui.veld(form.bevestig_wachtwoord) }}
+      </div>
+      <div class="pt-2 border-t border-slate-100">{{ ui.veld(form.huidig_wachtwoord) }}</div>
+      {{ ui.knop_primair(form.submit.label.text, extra='px-5 py-2.5') }}
+    </form>
+
+    <aside class="lg:col-span-5 rounded-2xl border border-rose-200 bg-rose-50/50 p-6 space-y-3 self-start">
+      <h2 class="font-semibold text-rose-900">Account verwijderen</h2>
+      <p class="text-sm text-rose-800/80">
+        Je account wordt definitief verwijderd.
+        {% if current_user.student %}Je studentgegevens en interesses verdwijnen ook; je stages komen weer vrij in het aanbod.{% endif %}
+      </p>
+      <form method="POST" action="{{ url_for('auth.account_verwijderen') }}" novalidate class="space-y-3"
+            data-bevestig="Weet je zeker dat je je account definitief wilt verwijderen?">
+        {{ verwijder_form.hidden_tag() }}
+        {{ ui.veld(verwijder_form.wachtwoord) }}
+        <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium cursor-pointer transition">{{ verwijder_form.submit.label.text }}</button>
+      </form>
+    </aside>
+  </div>
+{% endblock %}

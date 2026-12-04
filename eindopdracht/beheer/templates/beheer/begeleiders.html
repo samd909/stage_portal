@@ -1,0 +1,32 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; Begeleiders{% endblock %}
+{% block beheer %}
+  {% call ui.kop('Begeleiders', 'Stagebegeleiders die aan stages gekoppeld kunnen worden.') %}
+    {{ ui.knop_primair('+ Nieuwe begeleider', url_for('beheer.begeleider_nieuw')) }}
+  {% endcall %}
+  {{ ui.tabel_filter('Filter op naam...') }}
+  <div class="overflow-x-auto rounded-xl border border-slate-200">
+    <table class="min-w-full divide-y divide-slate-200 text-sm text-left" data-sorteerbaar>
+      <thead class="bg-slate-50 text-slate-600 font-semibold">
+        <tr><th class="px-4 py-3">#</th><th class="px-4 py-3">Naam</th><th class="px-4 py-3">Stages</th><th class="px-4 py-3">Gem. cijfer</th><th class="px-4 py-3 text-right" data-niet-sorteren>Acties</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for b in begeleiders %}
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ b.begeleider_id }}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">{{ b.naam }}</td>
+            <td class="px-4 py-3">{{ b.aantal_stages }}</td>
+            <td class="px-4 py-3">{{ ui.cijfer(b.gemiddeld_cijfer) }}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              {{ ui.link_zacht('Aanpassen', url_for('beheer.begeleider_bewerken', begeleider_id=b.begeleider_id)) }}
+              {{ ui.post_knop(url_for('beheer.begeleider_verwijderen', begeleider_id=b.begeleider_id), 'Verwijderen', b.naam ~ ' verwijderen? Gekoppelde stages krijgen geen begeleider meer.') }}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nog geen begeleiders.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

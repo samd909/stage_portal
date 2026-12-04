@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Er ging iets mis{% endblock %}
+{% block content %}
+  <div class="max-w-lg py-6 space-y-4">
+    <p class="text-xs font-semibold uppercase tracking-wider text-rose-600">500 &bull; Serverfout</p>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Er ging iets mis aan onze kant</h1>
+    <p class="text-sm text-slate-600">Probeer het later opnieuw of neem contact op met het stagebureau.</p>
+    {{ ui.knop_primair('Naar de homepage', url_for('main.home')) }}
+  </div>
+{% endblock %}

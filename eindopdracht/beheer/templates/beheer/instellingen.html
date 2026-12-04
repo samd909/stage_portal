@@ -1,0 +1,35 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; Instellingen{% endblock %}
+{% block beheer %}
+  {% call ui.kop('Instellingen', 'ICT- en marketinginstellingen waaraan stages gekoppeld worden.') %}
+    {{ ui.knop_primair('+ Nieuwe instelling', url_for('beheer.instelling_nieuw')) }}
+  {% endcall %}
+  {{ ui.tabel_filter('Filter op naam of soort...') }}
+  <div class="overflow-x-auto rounded-xl border border-slate-200">
+    <table class="min-w-full divide-y divide-slate-200 text-sm text-left" data-sorteerbaar>
+      <thead class="bg-slate-50 text-slate-600 font-semibold">
+        <tr><th class="px-4 py-3" data-niet-sorteren>Logo</th><th class="px-4 py-3">Naam</th><th class="px-4 py-3">Soort</th><th class="px-4 py-3">Stages</th><th class="px-4 py-3">Open</th><th class="px-4 py-3">Gem. cijfer</th><th class="px-4 py-3 text-right" data-niet-sorteren>Acties</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for i in instellingen %}
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-2"><img src="{{ i.afbeelding_url }}" alt="Logo {{ i.naam }}" class="w-12 h-9 object-contain rounded-md border border-slate-200 bg-white p-0.5"></td>
+            <td class="px-4 py-3 font-medium text-slate-900">{{ i.naam }}</td>
+            <td class="px-4 py-3">{{ ui.soort_badge(i.soort) }}</td>
+            <td class="px-4 py-3">{{ i.aantal_stages }}</td>
+            <td class="px-4 py-3">{{ i.aantal_open }}</td>
+            <td class="px-4 py-3">{{ ui.cijfer(i.gemiddeld_cijfer) }}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              {{ ui.link_zacht('+ Stage', url_for('beheer.stage_nieuw', instelling_id=i.instelling_id)) }}
+              {{ ui.link_zacht('Aanpassen', url_for('beheer.instelling_bewerken', instelling_id=i.instelling_id)) }}
+              {{ ui.post_knop(url_for('beheer.instelling_verwijderen', instelling_id=i.instelling_id), 'Verwijderen', 'Instelling ' ~ i.naam ~ ' verwijderen?') }}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Nog geen instellingen.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

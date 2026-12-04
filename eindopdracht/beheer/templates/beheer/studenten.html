@@ -1,0 +1,34 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; Studenten{% endblock %}
+{% block beheer %}
+  {% call ui.kop('Studenten', 'Studenten met of zonder account. Een student met account ziet zijn stages onder “Mijn stages”.') %}
+    {{ ui.knop_primair('+ Nieuwe student', url_for('beheer.student_nieuw')) }}
+  {% endcall %}
+  {{ ui.tabel_filter('Filter op naam of e-mail...') }}
+  <div class="overflow-x-auto rounded-xl border border-slate-200">
+    <table class="min-w-full divide-y divide-slate-200 text-sm text-left" data-sorteerbaar>
+      <thead class="bg-slate-50 text-slate-600 font-semibold">
+        <tr><th class="px-4 py-3">#</th><th class="px-4 py-3">Voornaam</th><th class="px-4 py-3">Achternaam</th><th class="px-4 py-3">Account</th><th class="px-4 py-3">Stages</th><th class="px-4 py-3 text-right" data-niet-sorteren>Acties</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for rij in studenten %}
+          {% set s = rij.student %}
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ s.id }}</td>
+            <td class="px-4 py-3 font-medium text-slate-900">{{ s.voornaam }}</td>
+            <td class="px-4 py-3 text-slate-900">{{ s.achternaam }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ rij.email or '—' }}</td>
+            <td class="px-4 py-3">{{ rij.aantal_stages }}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              {{ ui.link_zacht('Aanpassen', url_for('beheer.student_bewerken', student_id=s.id)) }}
+              {{ ui.post_knop(url_for('beheer.student_verwijderen', student_id=s.id), 'Verwijderen', s.naam ~ ' verwijderen? Gekoppelde stages komen weer vrij' ~ (' en het account wordt verwijderd.' if rij.email else '.')) }}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nog geen studenten.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

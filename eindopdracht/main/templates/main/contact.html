@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+  {{ ui.kop('Contact', 'Vragen over een stage, je account of je gegevens? Het stagebureau helpt je graag.') }}
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+    {% for titel, regel1, regel2 in [
+        ('Bezoekadres', 'Zernikeplein 11, kamer A1.12', 'Groningen'),
+        ('Telefoon', '050 - 000 00 00', 'Ma t/m vr, 09:00 - 16:30'),
+        ('E-mail', 'stagebureau@stageportaal.example', 'Reactie binnen 2 werkdagen')] %}
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">{{ titel }}</p>
+        <p class="mt-2 text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">{{ regel1 }}</p>
+        <p class="text-sm text-slate-500">{{ regel2 }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <section class="lg:col-span-7 space-y-4">
+      <h2 class="text-lg font-semibold text-slate-900">Stuur ons een bericht</h2>
+      {% include "main/_contactformulier.html" %}
+    </section>
+
+    <aside class="lg:col-span-5 space-y-6">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900 mb-3">Contactpersonen</h2>
+        <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 text-sm">
+          {% for naam, rol, mail in [
+              ('Lisa de Jong', 'Stagecoördinator ICT', 'l.dejong@stageportaal.example'),
+              ('Daan Smit', 'Stagecoördinator Marketing', 'd.smit@stageportaal.example'),
+              ('Noor Hendriks', 'Administratie en cijfers', 'n.hendriks@stageportaal.example')] %}
+            <li class="px-4 py-3">
+              <p class="font-medium text-slate-900">{{ naam }}</p>
+              <p class="text-slate-500">{{ rol }}</p>
+              <a href="mailto:{{ mail }}" class="text-indigo-600 hover:underline [overflow-wrap:anywhere]">{{ mail }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="rounded-xl border border-slate-200 p-4">
+        <h2 class="font-semibold text-slate-900 mb-2">Openingstijden balie</h2>
+        <dl class="grid grid-cols-2 gap-y-1 text-sm text-slate-600">
+          <dt>Maandag - donderdag</dt><dd class="text-right">09:00 - 16:30</dd>
+          <dt>Vrijdag</dt><dd class="text-right">09:00 - 13:00</dd>
+          <dt>Weekend</dt><dd class="text-right">Gesloten</dd>
+        </dl>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block content %}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <nav aria-label="Beheermenu" class="lg:col-span-3">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3 px-3">Beheer</p>
+      <ul class="flex lg:flex-col gap-1 overflow-x-auto text-sm font-medium">
+        {% for endpoint, tekst, prefix in [
+            ('beheer.dashboard', 'Dashboard', 'beheer.dashboard'),
+            ('beheer.stages', 'Stages', 'beheer.stage'),
+            ('beheer.instellingen', 'Instellingen', 'beheer.instelling'),
+            ('beheer.studenten', 'Studenten', 'beheer.student'),
+            ('beheer.begeleiders', 'Begeleiders', 'beheer.begeleider'),
+            ('beheer.interesses', 'Interesses', 'beheer.interesse')] %}
+          {% set actief = request.endpoint.startswith(prefix) %}
+          <li>
+            <a href="{{ url_for(endpoint) }}" {% if actief %}aria-current="page"{% endif %}
+               class="block whitespace-nowrap px-3 py-2 rounded-lg transition {{ 'bg-indigo-50 text-indigo-700' if actief else 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">{{ tekst }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="lg:col-span-9 min-w-0">
+      {% block beheer %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}

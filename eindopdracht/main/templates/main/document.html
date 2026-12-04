@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{# Gedeelde layout voor privacyverklaring en algemene voorwaarden #}
+{% block title %}{{ titel }}{% endblock %}
+{% block content %}
+  {{ ui.kop(titel, 'Versie 1.0 • laatst bijgewerkt op 4 december 2026 • voorbeeldtekst voor een schoolproject') }}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <nav aria-label="Inhoudsopgave" class="lg:col-span-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 lg:sticky lg:top-24">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Inhoud</p>
+      <ol class="space-y-2 text-sm list-decimal list-inside">
+        {% for kopje, alineas in artikelen %}
+          <li><a href="#artikel-{{ loop.index }}" class="text-slate-700 hover:text-indigo-600">{{ kopje }}</a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+    <article class="lg:col-span-8 space-y-8">
+      {% for kopje, alineas in artikelen %}
+        <section id="artikel-{{ loop.index }}" class="scroll-mt-24 space-y-2">
+          <h2 class="text-lg font-semibold text-slate-900">{{ loop.index }}. {{ kopje }}</h2>
+          {% for alinea in alineas %}<p class="text-sm leading-relaxed text-slate-600">{{ alinea }}</p>{% endfor %}
+        </section>
+      {% endfor %}
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900">
+        Vragen over dit document? <a href="{{ url_for('main.contact') }}" class="font-semibold underline">Neem contact op met het stagebureau</a>.
+      </div>
+    </article>
+  </div>
+{% endblock %}

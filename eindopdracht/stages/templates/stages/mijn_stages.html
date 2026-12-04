@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Mijn stages{% endblock %}
+{% block content %}
+  {{ ui.kop('Mijn stages', 'Hallo ' ~ current_user.student.voornaam ~ ', hier zie je de stages die het stagebureau aan jou heeft gekoppeld.') }}
+
+  {% if stages %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
+      {% for stage in stages %}
+        <article class="rounded-2xl border border-slate-200 p-5 flex gap-4">
+          <img src="{{ stage.afbeelding_url }}" alt="Logo {{ stage.instelling_naam }}" class="w-16 h-16 object-contain rounded-xl border border-slate-200 p-1.5 shrink-0">
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <a href="{{ url_for('stages.detail', stage_id=stage.stage_id) }}" class="font-semibold text-slate-900 hover:text-indigo-600">{{ stage.instelling_naam }}</a>
+              {{ ui.soort_badge(stage.instelling_soort) }}
+            </div>
+            <dl class="grid grid-cols-3 gap-2 text-xs">
+              <div><dt class="text-slate-500">Periode</dt><dd class="font-medium text-slate-800">{{ stage.periode }}</dd></div>
+              <div><dt class="text-slate-500">Begeleider</dt><dd class="font-medium text-slate-800">{{ stage.begeleider_naam or 'Volgt' }}</dd></div>
+              <div><dt class="text-slate-500">Cijfer</dt><dd class="text-base">{{ ui.cijfer(stage.cijfer) }}</dd></div>
+            </dl>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="mb-12">
+      {% call ui.leeg('Er is nog geen stage aan je gekoppeld. Toon interesse voor een openstaande stage; het stagebureau koppelt je daarna.') %}
+        {{ ui.knop_primair('Bekijk het aanbod', url_for('stages.aanbod')) }}
+      {% endcall %}
+    </div>
+  {% endif %}
+
+  <h2 class="text-lg font-semibold text-slate-900 mb-3">Mijn interesses</h2>
+  {% if interesses %}
+    <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200">
+      {% for i in interesses %}
+        <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 text-sm">
+          <div>
+            <a href="{{ url_for('stages.detail', stage_id=i.stage_id) }}" class="font-medium text-slate-900 hover:text-indigo-600">{{ i.stage.instelling.naam }}</a>
+            <span class="text-slate-500">&bull; {{ i.stage.periode }} &bull; verstuurd op {{ i.aangemaakt_op.strftime('%d-%m-%Y') }}</span>
+          </div>
+          {{ ui.post_knop(url_for('stages.interesse_intrekken', interesse_id=i.id), 'Intrekken', 'Je interesse voor ' ~ i.stage.instelling.naam ~ ' intrekken?') }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-sm text-slate-500">Je hebt nog geen interesse getoond voor een stage.</p>
+  {% endif %}
+{% endblock %}

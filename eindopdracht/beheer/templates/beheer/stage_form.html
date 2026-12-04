@@ -1,0 +1,20 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; {{ 'Stage aanpassen' if stage else 'Nieuwe stage' }}{% endblock %}
+{% block beheer %}
+  {{ ui.kop('Stage #' ~ stage.id ~ ' aanpassen' if stage else 'Nieuwe stage toevoegen', 'Kies “Openstaand” bij student om de stage in het publieke aanbod te zetten.') }}
+  <form method="POST" novalidate class="max-w-xl space-y-4">
+    {{ form.hidden_tag() }}
+    {{ ui.veld(form.instelling_id, hint='Staat de instelling er niet tussen? Voeg haar eerst toe bij Instellingen.') }}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {{ ui.veld(form.student_id) }}
+      {{ ui.veld(form.begeleider_id) }}
+      {{ ui.veld(form.periode) }}
+      {{ ui.veld(form.cijfer, hint='Leeg laten zolang er nog geen beoordeling is.') }}
+    </div>
+    <div class="pt-2 flex items-center gap-3">
+      {{ ui.knop_primair(form.submit.label.text) }}
+      {{ ui.knop_secundair('Annuleren', url_for('beheer.stages')) }}
+    </div>
+  </form>
+{% endblock %}

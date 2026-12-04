@@ -1,0 +1,23 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; {{ 'Instelling aanpassen' if instelling else 'Nieuwe instelling' }}{% endblock %}
+{% block beheer %}
+  {{ ui.kop(('Instelling aanpassen: ' ~ instelling.naam) if instelling else 'Nieuwe instelling toevoegen', 'Naam, soort (ICT of marketing) en optioneel een logo.') }}
+  <form method="POST" enctype="multipart/form-data" novalidate class="max-w-xl space-y-4">
+    {{ form.hidden_tag() }}
+    {{ ui.veld(form.naam) }}
+    {{ ui.veld(form.soort) }}
+    <div class="flex items-start gap-4">
+      <img id="logo-voorbeeld" src="{{ instelling.afbeelding_url if instelling else url_for('static', filename=config.DEFAULT_IMG) }}"
+           alt="Voorbeeld van het logo" class="w-24 h-24 object-contain rounded-xl border border-slate-200 bg-white p-2 shrink-0">
+      <div class="flex-1 space-y-3">
+        {{ ui.veld(form.afbeelding, hint='Alleen .png, maximaal 4 MB. Een nieuw bestand vervangt het huidige logo.') }}
+        {% if instelling %}{{ ui.veld(form.verwijder_afbeelding) }}{% endif %}
+      </div>
+    </div>
+    <div class="pt-2 flex items-center gap-3">
+      {{ ui.knop_primair(form.submit.label.text) }}
+      {{ ui.knop_secundair('Annuleren', url_for('beheer.instellingen')) }}
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,119 @@
+{# Herbruikbare UI-onderdelen. Gebruik: {% import "_macros.html" as ui %} #}
+
+{% set input_klassen = "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" %}
+
+{% macro veld(field, hint=None) %}
+  {% set fout = field.errors|length > 0 %}
+  {% if field.type == 'BooleanField' %}
+    <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+      {{ field(class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500") }}
+      {{ field.label.text }}
+    </label>
+  {% else %}
+    <div>
+      {{ field.label(class="block text-sm font-medium text-slate-700 mb-1") }}
+      {% if field.type == 'FileField' %}
+        {{ field(accept=".png,image/png", class=input_klassen ~ " file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100") }}
+      {% elif field.type == 'TextAreaField' %}
+        {{ field(rows=4, class=input_klassen ~ (" border-rose-400" if fout else "")) }}
+      {% else %}
+        {{ field(class=input_klassen ~ (" border-rose-400" if fout else ""), **{'aria-invalid': 'true' if fout else 'false'}) }}
+      {% endif %}
+      {% if hint %}<p class="text-xs text-slate-400 mt-1">{{ hint }}</p>{% endif %}
+      {% for error in field.errors %}
+        <p class="text-xs text-rose-600 mt-1">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro knop_primair(tekst, href=None, extra='') %}
+  {% set k = "inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shadow-xs transition cursor-pointer " ~ extra %}
+  {% if href %}<a href="{{ href }}" class="{{ k }}">{{ tekst }}</a>{% else %}<button type="submit" class="{{ k }}">{{ tekst }}</button>{% endif %}
+{% endmacro %}
+
+{% macro knop_secundair(tekst, href, extra='') %}
+  <a href="{{ href }}" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium border border-slate-300 transition {{ extra }}">{{ tekst }}</a>
+{% endmacro %}
+
+{# POST-formulier met CSRF-token en bevestigingsvraag (zie static/js/base/base.js) #}
+{% macro post_knop(url, tekst, bevestig=None, stijl='gevaar') %}
+  {% set kleuren = {
+      'gevaar': 'text-rose-700 bg-rose-50 hover:bg-rose-100',
+      'primair': 'text-white bg-indigo-600 hover:bg-indigo-500',
+      'zacht': 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'} %}
+  <form method="POST" action="{{ url }}" class="inline" {% if bevestig %}data-bevestig="{{ bevestig }}"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer {{ kleuren[stijl] }}">{{ tekst }}</button>
+  </form>
+{% endmacro %}
+
+{% macro link_zacht(tekst, href) %}
+  <a href="{{ href }}" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">{{ tekst }}</a>
+{% endmacro %}
+
+{% macro soort_badge(soort) %}
+  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ 'bg-sky-100 text-sky-800' if soort == 'ICT' else 'bg-amber-100 text-amber-800' }}">{{ 'ICT' if soort == 'ICT' else 'Marketing' }}</span>
+{% endmacro %}
+
+{% macro status_badge(beschikbaar) %}
+  {% if beschikbaar %}
+    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Beschikbaar</span>
+  {% else %}
+    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Toegewezen</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro cijfer(waarde) %}
+  {% if waarde is none %}<span class="text-slate-400">&mdash;</span>
+  {% else %}<span class="font-semibold {{ 'text-emerald-700' if waarde >= 5.5 else 'text-rose-700' }}">{{ '%.1f'|format(waarde) }}</span>{% endif %}
+{% endmacro %}
+
+{% macro kop(titel, ondertitel=None) %}
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ titel }}</h1>
+      {% if ondertitel %}<p class="text-sm text-slate-500 mt-1">{{ ondertitel }}</p>{% endif %}
+    </div>
+    {% if caller %}<div class="flex flex-wrap items-center gap-2.5">{{ caller() }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro leeg(tekst) %}
+  <div role="status" class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500 space-y-3">
+    <p>{{ tekst }}</p>
+    {% if caller %}{{ caller() }}{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro tabel_filter(placeholder='Filter deze tabel...') %}
+  <div class="mb-4">
+    <label class="sr-only" for="tabel-filter">{{ placeholder }}</label>
+    <input id="tabel-filter" type="search" data-tabel-filter placeholder="{{ placeholder }}" class="{{ input_klassen }} sm:max-w-xs">
+  </div>
+{% endmacro %}
+
+{% macro stagekaart(stage) %}
+  <article class="group rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-indigo-300 hover:shadow-sm transition">
+    <a href="{{ url_for('stages.detail', stage_id=stage.stage_id) }}" class="block">
+      <div class="h-36 bg-slate-100 overflow-hidden">
+        <img src="{{ stage.afbeelding_url }}" alt="Logo {{ stage.instelling_naam }}" loading="lazy"
+             class="w-full h-full object-contain p-4 group-hover:scale-105 transition duration-300">
+      </div>
+      <div class="px-5 pt-4 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-semibold text-slate-900">{{ stage.instelling_naam }}</h3>
+          {{ soort_badge(stage.instelling_soort) }}
+        </div>
+        <p class="text-xs text-slate-600">Periode: <strong class="text-slate-800">{{ stage.periode }}</strong></p>
+        <p class="text-xs text-slate-500">Begeleider: {{ stage.begeleider_naam or 'nog niet bekend' }}</p>
+      </div>
+    </a>
+    <div class="px-5 py-3.5 mt-4 border-t border-slate-100 flex items-center justify-between">
+      {{ status_badge(stage.beschikbaar) }}
+      <a href="{{ url_for('stages.detail', stage_id=stage.stage_id) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-500">
+        {{ 'Interesse tonen' if stage.beschikbaar else 'Bekijk' }} &rarr;
+      </a>
+    </div>
+  </article>
+{% endmacro %}

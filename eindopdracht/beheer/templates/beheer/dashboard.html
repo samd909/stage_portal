@@ -1,0 +1,85 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; Dashboard{% endblock %}
+{% block beheer %}
+  {% call ui.kop('Dashboard', 'Kerncijfers, berekend door de database-views.') %}
+    {{ ui.knop_primair('+ Nieuwe stage', url_for('beheer.stage_nieuw')) }}
+  {% endcall %}
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    {% for label, waarde, link in [
+        ('Stages', cijfers.stages, url_for('beheer.stages')),
+        ('Openstaand', cijfers.open, url_for('stages.aanbod')),
+        ('Studenten', cijfers.studenten, url_for('beheer.studenten')),
+        ('Nieuwe interesses', cijfers.interesses, url_for('beheer.interesses'))] %}
+      <a href="{{ link }}" class="rounded-2xl border border-slate-200 p-4 hover:border-indigo-300 transition">
+        <p class="text-xs text-slate-500">{{ label }}</p>
+        <p class="text-2xl font-bold text-slate-900 mt-1">{{ waarde }}</p>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <section class="rounded-2xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-1">Per soort instelling</h2>
+      <p class="text-xs text-slate-500 mb-4">Gemiddeld cijfer over alle stages: {{ ui.cijfer(cijfers.gemiddeld_cijfer) }}</p>
+      {% for soort, totaal, open_ in per_soort %}
+        {% set pct = ((totaal - open_) / totaal * 100) if totaal else 0 %}
+        <div class="mb-4">
+          <div class="flex items-center justify-between text-sm mb-1">
+            {{ ui.soort_badge(soort) }}
+            <span class="text-slate-600">{{ totaal - open_ }} / {{ totaal }} toegewezen</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100 overflow-hidden" role="img" aria-label="{{ pct|round|int }}% toegewezen">
+            <div class="h-full rounded-full {{ 'bg-sky-500' if soort == 'ICT' else 'bg-amber-500' }}" style="width: {{ pct }}%"></div>
+          </div>
+        </div>
+      {% else %}
+        <p class="text-sm text-slate-500">Nog geen instellingen.</p>
+      {% endfor %}
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold text-slate-900">Nieuwste interesses</h2>
+        <a href="{{ url_for('beheer.interesses') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-500">Alles &rarr;</a>
+      </div>
+      <ul class="divide-y divide-slate-100 text-sm">
+        {% for i in nieuwste_interesses %}
+          <li class="py-2 flex justify-between gap-3">
+            <span><strong class="text-slate-800">{{ i.naam }}</strong> <span class="text-slate-500">&rarr; {{ i.stage.instelling.naam }}</span></span>
+            <span class="text-xs text-slate-400 whitespace-nowrap">{{ i.aangemaakt_op.strftime('%d-%m %H:%M') }}</span>
+          </li>
+        {% else %}
+          <li class="py-2 text-slate-500">Nog geen interesses ontvangen.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-3">Instellingen</h2>
+      <table class="w-full text-sm">
+        <thead class="text-xs text-slate-500 text-left"><tr><th class="pb-2">Naam</th><th class="pb-2 text-right">Stages</th><th class="pb-2 text-right">Open</th><th class="pb-2 text-right">Gem.</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for i in instellingen %}
+            <tr><td class="py-1.5">{{ i.naam }}</td><td class="py-1.5 text-right">{{ i.aantal_stages }}</td><td class="py-1.5 text-right">{{ i.aantal_open }}</td><td class="py-1.5 text-right">{{ ui.cijfer(i.gemiddeld_cijfer) }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-3">Begeleiders</h2>
+      <table class="w-full text-sm">
+        <thead class="text-xs text-slate-500 text-left"><tr><th class="pb-2">Naam</th><th class="pb-2 text-right">Stages</th><th class="pb-2 text-right">Gem. cijfer</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for b in begeleiders %}
+            <tr><td class="py-1.5">{{ b.naam }}</td><td class="py-1.5 text-right">{{ b.aantal_stages }}</td><td class="py-1.5 text-right">{{ ui.cijfer(b.gemiddeld_cijfer) }}</td></tr>
+          {% else %}
+            <tr><td colspan="3" class="py-2 text-slate-500">Nog geen begeleiders.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+{% endblock %}

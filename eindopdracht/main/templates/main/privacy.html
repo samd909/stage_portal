@@ -1,0 +1,14 @@
+{% extends "main/document.html" %}
+{% set titel = 'Privacyverklaring' %}
+{% set artikelen = [
+  ('Wie zijn wij', ['Het HBO Stageportaal (fictief voorbeeld), Zernikeplein 11 in Groningen, is verantwoordelijk voor de verwerking van gegevens in deze applicatie.']),
+  ('Welke gegevens we verwerken', ['Van studenten: voornaam, achternaam, e-mailadres, gebruikersnaam, een versleuteld (gehasht) wachtwoord en stagegegevens zoals instelling, begeleider, periode en cijfer.',
+                                  'Van bezoekers die interesse tonen: naam, e-mailadres en eventueel een motivatie.']),
+  ('Waarvoor we ze gebruiken', ['Alleen voor de stageadministratie: stages koppelen, begeleiding regelen, beoordelingen vastleggen en reageren op interesse.']),
+  ('Wie je gegevens kan zien', ['Administratief medewerkers kunnen alle stagegegevens inzien en aanpassen. Studenten zien hun eigen stages, cijfers en interesses.',
+                               'We verkopen geen gegevens.']),
+  ('Bewaartermijn', ['Stagegegevens bewaren we maximaal twee jaar na afloop van de stage. Interesses verwijderen we uiterlijk na zes maanden.']),
+  ('Cookies', ['We gebruiken functionele cookies om je ingelogd te houden en formuliergegevens te onthouden. De opmaak wordt geladen via de externe dienst cdn.tailwindcss.com. We plaatsen zelf geen advertentiecookies.']),
+  ('Jouw rechten', ['Je mag je gegevens inzien, laten corrigeren of laten verwijderen. Je profiel aanpassen of je account verwijderen kan zelf via Mijn profiel.',
+                    'Een klacht kun je indienen bij het stagebureau of bij de Autoriteit Persoonsgegevens.'])
+] %}

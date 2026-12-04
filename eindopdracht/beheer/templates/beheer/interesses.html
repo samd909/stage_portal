@@ -1,0 +1,71 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; Interesses{% endblock %}
+{% block beheer %}
+  {{ ui.kop('Interesses', 'Aanmeldingen van bezoekers en studenten. Interesse van een geregistreerde student kun je direct toewijzen.') }}
+  {{ ui.tabel_filter('Filter op naam, e-mail of instelling...') }}
+  <div class="overflow-x-auto rounded-xl border border-slate-200">
+    <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+      <thead class="bg-slate-50 text-slate-600 font-semibold">
+        <tr><th class="px-4 py-3">Datum</th><th class="px-4 py-3">Naam</th><th class="px-4 py-3">Stage</th><th class="px-4 py-3">Motivatie</th><th class="px-4 py-3 text-right">Acties</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for i in interesses %}
+          <tr class="hover:bg-slate-50/80 align-top">
+            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{{ i.aangemaakt_op.strftime('%d-%m-%Y %H:%M') }}</td>
+            <td class="px-4 py-3">
+              <p class="font-medium text-slate-900">{{ i.naam }} {% if i.student_id %}<span class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">student</span>{% endif %}</p>
+              <a href="mailto:{{ i.email }}" class="text-xs text-indigo-600 hover:underline">{{ i.email }}</a>
+            </td>
+            <td class="px-4 py-3">
+              <a href="{{ url_for('stages.detail', stage_id=i.stage_id) }}" class="text-slate-900 hover:text-indigo-600">{{ i.stage.instelling.naam }}</a>
+              <p class="text-xs text-slate-500">{{ i.stage.periode }} &bull; {{ 'open' if i.stage.beschikbaar else 'al toegewezen' }}</p>
+            </td>
+            <td class="px-4 py-3 text-slate-600">
+              <div class="w-40">
+                {% if i.motivatie %}<p class="line-clamp-2 [overflow-wrap:anywhere]">{{ i.motivatie }}</p>{% else %}<p>—</p>{% endif %}
+                <button type="button" class="mt-1 text-xs font-medium text-indigo-600 hover:text-indigo-500 cursor-pointer"
+                        data-modal="interesse-modal"
+                        data-naam="{{ i.naam }}"
+                        data-email="{{ i.email }}"
+                        data-stage="{{ i.stage.instelling.naam }} • {{ i.stage.periode }} ({{ 'open' if i.stage.beschikbaar else 'al toegewezen' }})"
+                        data-datum="{{ i.aangemaakt_op.strftime('%d-%m-%Y %H:%M') }}"
+                        data-motivatie="{{ i.motivatie or 'Geen motivatie ingevuld.' }}">Lees alles</button>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              {% if i.student_id and i.stage.beschikbaar %}
+                {{ ui.post_knop(url_for('beheer.interesse_toewijzen', interesse_id=i.id), 'Toewijzen', 'Stage toewijzen aan ' ~ i.naam ~ '?', stijl='primair') }}
+              {% endif %}
+              {{ ui.post_knop(url_for('beheer.interesse_verwijderen', interesse_id=i.id), 'Verwijderen', 'Interesse van ' ~ i.naam ~ ' verwijderen?') }}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nog geen interesses ontvangen.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <dialog id="interesse-modal" aria-labelledby="modal-titel"
+          class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50">
+    <div class="p-6 space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="modal-titel" class="text-lg font-semibold text-slate-900">Interesse van <span data-veld="naam"></span></h2>
+        <button type="button" data-modal-sluit aria-label="Sluiten" class="text-xl leading-none text-slate-400 hover:text-slate-700 cursor-pointer">&times;</button>
+      </div>
+      <dl class="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2 text-sm">
+        <dt class="text-slate-500">E-mail</dt><dd class="text-slate-900 [overflow-wrap:anywhere]" data-veld="email"></dd>
+        <dt class="text-slate-500">Stage</dt><dd class="text-slate-900" data-veld="stage"></dd>
+        <dt class="text-slate-500">Ontvangen</dt><dd class="text-slate-900" data-veld="datum"></dd>
+      </dl>
+      <div>
+        <p class="text-sm text-slate-500 mb-1">Motivatie</p>
+        <p class="max-h-64 overflow-y-auto rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-800 whitespace-pre-line [overflow-wrap:anywhere]" data-veld="motivatie"></p>
+      </div>
+      <div class="text-right">
+        <button type="button" data-modal-sluit class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium cursor-pointer">Sluiten</button>
+      </div>
+    </div>
+  </dialog>
+{% endblock %}

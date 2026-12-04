@@ -1,0 +1,39 @@
+{% extends "beheer/layout.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Beheer &bull; Stages{% endblock %}
+{% block beheer %}
+  {% call ui.kop('Stages', stages|length ~ ' stage(s). Laat de student leeg om een stage in het openstaande aanbod te plaatsen.') %}
+    {{ ui.knop_primair('+ Nieuwe stage', url_for('beheer.stage_nieuw')) }}
+  {% endcall %}
+  {{ ui.tabel_filter('Filter op instelling, student, begeleider of periode...') }}
+
+  <div class="overflow-x-auto rounded-xl border border-slate-200">
+    <table class="min-w-full divide-y divide-slate-200 text-sm text-left" data-sorteerbaar>
+      <thead class="bg-slate-50 text-slate-600 font-semibold">
+        <tr>
+          <th class="px-4 py-3">#</th><th class="px-4 py-3">Instelling</th><th class="px-4 py-3">Student</th>
+          <th class="px-4 py-3">Begeleider</th><th class="px-4 py-3">Periode</th><th class="px-4 py-3">Cijfer</th>
+          <th class="px-4 py-3 text-right" data-niet-sorteren>Acties</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 bg-white">
+        {% for s in stages %}
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ s.stage_id }}</td>
+            <td class="px-4 py-3"><a href="{{ url_for('stages.detail', stage_id=s.stage_id) }}" class="font-medium text-slate-900 hover:text-indigo-600">{{ s.instelling_naam }}</a> <span class="ml-1">{{ ui.soort_badge(s.instelling_soort) }}</span></td>
+            <td class="px-4 py-3">{% if s.student_naam %}{{ s.student_naam }}{% else %}{{ ui.status_badge(true) }}{% endif %}</td>
+            <td class="px-4 py-3 text-slate-600">{{ s.begeleider_naam or '—' }}</td>
+            <td class="px-4 py-3 text-slate-700 whitespace-nowrap">{{ s.periode }}</td>
+            <td class="px-4 py-3">{{ ui.cijfer(s.cijfer) }}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              {{ ui.link_zacht('Aanpassen', url_for('beheer.stage_bewerken', stage_id=s.stage_id)) }}
+              {{ ui.post_knop(url_for('beheer.stage_verwijderen', stage_id=s.stage_id), 'Verwijderen', 'Stage bij ' ~ s.instelling_naam ~ ' (' ~ s.periode ~ ') verwijderen?') }}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Nog geen stages. Klik op <strong>+ Nieuwe stage</strong>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
