@@ -167,7 +167,8 @@ def vul_stage_keuzes(form):
 
 
 def stage_opslaan(stage, instelling_id, student_id, begeleider_id, periode, cijfer):
-    stage = stage or Stage()
+    if stage is None:
+        stage = Stage(periode=periode.strip())
     stage.instelling_id = instelling_id
     stage.student_id = student_id or None
     stage.begeleider_id = begeleider_id or None
@@ -212,7 +213,8 @@ def instellingen_overzicht():
 
 
 def instelling_opslaan(instelling, naam, soort, afbeelding=None, verwijder_afbeelding=False):
-    instelling = instelling or Instelling()
+    if instelling is None:
+        instelling = Instelling(naam.strip(), soort)
     instelling.naam = naam.strip()
     instelling.soort = soort
     db.session.add(instelling)
@@ -255,7 +257,10 @@ def begeleiders_overzicht():
     return BegeleiderStatistiek.query.order_by(BegeleiderStatistiek.naam).all()
 
 
-def persoon_opslaan(persoon, voornaam, achternaam):
+def persoon_opslaan(model, persoon, voornaam, achternaam):
+    """Maakt of wijzigt een Student of Begeleider."""
+    if persoon is None:
+        persoon = model(voornaam.strip(), achternaam.strip())
     persoon.voornaam = voornaam.strip()
     persoon.achternaam = achternaam.strip()
     db.session.add(persoon)

@@ -1,4 +1,6 @@
 """HBO Stageportaal: initialisatie van de Flask-app, extensies en blueprints."""
+import os
+
 from flask import Flask
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -7,16 +9,27 @@ from flask_wtf import CSRFProtect
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
-from config import Config
-
 app = Flask(__name__)
-app.config.from_object(Config)
+
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'mijngeheimesleutel')
+basedir = os.path.abspath(os.path.dirname(__file__))
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
+    'DATABASE_URL', 'sqlite:///' + os.path.join(basedir, 'data.sqlite'))
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+# Code die nodig is om je te registreren als administratief medewerker
+app.config['BEHEERCODE'] = os.environ.get('BEHEERCODE', 'stagebureau')
+# Afbeeldingen van instellingen: static/img/instellingen/<instelling_id>.png
+app.config['INSTELLING_IMG_DIR'] = os.path.join('img', 'instellingen')
+app.config['DEFAULT_IMG'] = 'img/default.svg'
+app.config['MAX_CONTENT_LENGTH'] = 4 * 1024 * 1024  # max. 4 MB uploads
 
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 csrf = CSRFProtect(app)
 
-login_manager = LoginManager(app)
+login_manager = LoginManager()
+login_manager.init_app(app)
 login_manager.login_view = 'auth.login'
 login_manager.login_message = 'Log in om deze pagina te bekijken.'
 login_manager.login_message_category = 'info'

@@ -4,7 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from flask_login import current_user, login_required, login_user, logout_user
 
 from eindopdracht import services
-from eindopdracht.auth.forms import AccountVerwijderenForm, LoginForm, ProfielForm, RegistratieForm
+from eindopdracht.auth.forms import AccountVerwijderenForm, LoginForm, ProfielForm, RegistrationForm
 
 auth_blueprint = Blueprint('auth', __name__, template_folder='templates')
 
@@ -42,7 +42,7 @@ def login():
 def register():
     if current_user.is_authenticated:
         return redirect(_startpagina(current_user))
-    form = RegistratieForm()
+    form = RegistrationForm()
     if form.validate_on_submit():
         user = services.registreer_gebruiker(
             voornaam=form.voornaam.data, achternaam=form.achternaam.data, email=form.email.data,

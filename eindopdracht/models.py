@@ -49,6 +49,13 @@ class Student(db.Model):
     stages = db.relationship('Stage', back_populates='student', passive_deletes=True)
     account = db.relationship('User', back_populates='student', uselist=False, passive_deletes=True)
 
+    def __init__(self, voornaam, achternaam):
+        self.voornaam = voornaam
+        self.achternaam = achternaam
+
+    def __repr__(self):
+        return f'Student {self.voornaam} {self.achternaam}'
+
     @property
     def naam(self):
         return f'{self.voornaam} {self.achternaam}'
@@ -63,6 +70,13 @@ class Begeleider(db.Model):
 
     stages = db.relationship('Stage', back_populates='begeleider', passive_deletes=True)
 
+    def __init__(self, voornaam, achternaam):
+        self.voornaam = voornaam
+        self.achternaam = achternaam
+
+    def __repr__(self):
+        return f'Begeleider {self.voornaam} {self.achternaam}'
+
     @property
     def naam(self):
         return f'{self.voornaam} {self.achternaam}'
@@ -76,6 +90,13 @@ class Instelling(db.Model):
     soort = db.Column(db.String(30), nullable=False)  # 'ICT' of 'marketing'
 
     stages = db.relationship('Stage', back_populates='instelling')
+
+    def __init__(self, naam, soort):
+        self.naam = naam
+        self.soort = soort
+
+    def __repr__(self):
+        return f'Instelling {self.naam} ({self.soort})'
 
     @property
     def afbeelding_pad(self):
@@ -100,6 +121,27 @@ class Stage(db.Model):
     instelling = db.relationship('Instelling', back_populates='stages')
     begeleider = db.relationship('Begeleider', back_populates='stages')
     interesses = db.relationship('Interesse', back_populates='stage', passive_deletes=True)
+
+    def __init__(self, periode, instelling=None, student=None, begeleider=None, cijfer=None,
+                 instelling_id=None, student_id=None, begeleider_id=None):
+        self.periode = periode
+        self.cijfer = cijfer
+        # Koppelen kan met een object (seed) of met een id (formulier)
+        if instelling is not None:
+            self.instelling = instelling
+        else:
+            self.instelling_id = instelling_id
+        if student is not None:
+            self.student = student
+        else:
+            self.student_id = student_id
+        if begeleider is not None:
+            self.begeleider = begeleider
+        else:
+            self.begeleider_id = begeleider_id
+
+    def __repr__(self):
+        return f'Stage {self.id} bij instelling {self.instelling_id}, {self.periode}'
 
     @property
     def beschikbaar(self):
@@ -129,6 +171,9 @@ class User(db.Model, UserMixin):
         self.set_password(password)
         self.role = role
         self.student = student
+
+    def __repr__(self):
+        return f'User {self.username} ({self.role})'
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -167,6 +212,16 @@ class Interesse(db.Model):
 
     stage = db.relationship('Stage', back_populates='interesses')
     student = db.relationship('Student')
+
+    def __init__(self, stage, naam, email, motivatie=None, student=None):
+        self.stage = stage
+        self.naam = naam
+        self.email = email
+        self.motivatie = motivatie
+        self.student = student
+
+    def __repr__(self):
+        return f'Interesse van {self.naam} voor stage {self.stage_id}'
 
 
 # --------------------------------------------------------------------------

@@ -111,7 +111,7 @@ def _persoon_formulier(model, persoon, soort, lijst_endpoint):
     form = PersoonForm(obj=persoon)
     if form.validate_on_submit():
         nieuw = persoon is None
-        persoon = services.persoon_opslaan(persoon or model(), form.voornaam.data, form.achternaam.data)
+        persoon = services.persoon_opslaan(model, persoon, form.voornaam.data, form.achternaam.data)
         flash(f"{soort.capitalize()} {persoon.naam} {'toegevoegd' if nieuw else 'aangepast'}.", 'success')
         return redirect(url_for(lijst_endpoint))
     return render_template('beheer/persoon_form.html', form=form, persoon=persoon, soort=soort,

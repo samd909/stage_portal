@@ -44,6 +44,9 @@ uniek e-mailadres en unieke gebruikersnaam.
 - **Database:** SQLite met SQL-views
 - **Frontend:** Jinja2-templates, Tailwind CSS (via CDN) en eigen JavaScript in `static/js/`
 
+De opbouw volgt het lesmateriaal [Webtechnologie 1](https://hanze-hbo-ict.github.io/webtech1/):
+een package met `__init__.py` en `models.py` (met `__init__` en `__repr__`) en een blueprint per onderdeel.
+
 ## Installatie
 Nodig: Python 3 (getest met 3.14), Git en een internetverbinding (voor Tailwind).
 
@@ -75,7 +78,7 @@ Na `seed` zijn deze voorbeeldaccounts beschikbaar:
 
 Zelf registreren kan ook. Voor de rol *Administratief medewerker* is de beheercode `stagebureau` nodig.
 
-Instellingen via omgevingsvariabelen (zie `config.py`): `SECRET_KEY`, `BEHEERCODE` en `DATABASE_URL`.
+Instellingen via omgevingsvariabelen (zie `eindopdracht/__init__.py`): `SECRET_KEY`, `BEHEERCODE` en `DATABASE_URL`.
 
 ## Database
 De vier tabellen uit de casus, plus `users` (inloggen) en `interesses`:
@@ -122,11 +125,10 @@ De code is verdeeld in drie lagen: routering, logica en database.
 
 ```
 ├── app.py                 # startpunt
-├── config.py              # instellingen
 ├── requirements.txt
 ├── migrations/            # tabellen, datamigratie en views
 └── eindopdracht/
-    ├── __init__.py        # app, extensies en blueprints
+    ├── __init__.py        # app, configuratie, extensies en blueprints
     ├── models.py          # DATABASE: tabellen en view-modellen
     ├── services.py        # LOGICA: queries en bedrijfsregels
     ├── decorators.py      # admin_required en student_required

@@ -17,7 +17,7 @@ def _username_bestaat(username, behalve=None):
     return user is not None and user != behalve
 
 
-class RegistratieForm(FlaskForm):
+class RegistrationForm(FlaskForm):
     voornaam = StringField('Voornaam', validators=[DataRequired(), Length(max=80)])
     achternaam = StringField('Achternaam', validators=[DataRequired(), Length(max=80)])
     email = StringField('E-mailadres', validators=[DataRequired(), Email(), Length(max=120)])
